@@ -1,0 +1,22 @@
+# Use an official lightweight base image
+FROM ubuntu:22.04
+
+# Avoid user interaction during install
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Update and install OpenSSH server
+RUN apt-get update && \
+    apt-get install -y openssh-server && \
+    mkdir /var/run/sshd
+
+# Set root password (for demo/testing only – don't use in production)
+RUN echo 'root:yourpassword' | chpasswd
+
+# Allow root login via SSH (again, only for testing)
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+
+# Expose port 22
+EXPOSE 22
+
+# Start SSH daemon
+CMD ["/usr/sbin/sshd", "-D"]
